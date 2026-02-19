@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance 2026 | Premium Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --accent-primary: #6366f1;
+            --accent-secondary: #a855f7;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: radial-gradient(circle at top left, #0f172a 0%, #020617 100%);
+            color: #f8fafc;
+        }
+
+        .dark body {
+            background: radial-gradient(circle at top left, #0f172a 0%, #020617 100%);
+        }
+
+        .light body {
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        .premium-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .light .premium-card {
+            background: #ffffff;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            box-shadow: 0 4px 12px 0 rgba(0, 0, 0, 0.03);
+        }
+
+        .premium-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(99, 102, 241, 0.3);
+            box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.3);
+        }
+
+        .calendar-cell {
+            aspect-ratio: 1 / 1;
+            transition: all 0.2s ease;
+        }
+
+        .calendar-cell:hover:not(.empty) {
+            background: rgba(99, 102, 241, 0.1);
+            scale: 1.05;
+            z-index: 10;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            border-radius: 9999px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            width: 2.2rem;
+            height: 1.2rem;
+            font-size: 0.65rem;
+            letter-spacing: 0.05em;
+        }
+
+        .text-gradient {
+            background: linear-gradient(135deg, #818cf8 0%, #c084fc 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            color: transparent;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-5px);
+            }
+
+            100% {
+                transform: translateY(0px);
+            }
+        }
+
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        .light ::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.1);
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        present: { bg: '#10b981', text: '#ffffff', glow: 'rgba(16, 185, 129, 0.3)' },
+                        absent: { bg: '#ef4444', text: '#ffffff', glow: 'rgba(239, 68, 68, 0.3)' },
+                        half: { bg: '#f472b6', text: '#ffffff', glow: 'rgba(244, 114, 182, 0.3)' },
+                        leave: { bg: '#f59e0b', text: '#ffffff', glow: 'rgba(245, 158, 11, 0.3)' },
+                        holiday: { bg: '#3b82f6', text: '#ffffff', glow: 'rgba(59, 130, 246, 0.3)' },
+                        off: { bg: '#64748b', text: '#ffffff', glow: 'rgba(100, 116, 139, 0.3)' }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="min-h-screen transition-colors duration-500 overflow-x-hidden">
+    <!-- Navbar -->
+    <nav
+        class="sticky top-0 z-50 w-full px-6 py-4 flex items-center justify-between premium-card rounded-none border-t-0 border-x-0">
+        <div class="flex items-center gap-3">
+            <div
+                class="w-10 h-10 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center shadow-lg transform rotate-6 animate-pulse">
+                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z">
+                    </path>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-xl font-black tracking-tight">ATTENDANCE <span class="text-gradient">2026</span></h1>
+                <p class="text-[10px] font-bold opacity-50 uppercase tracking-[0.2em] leading-none">Personal Tracker</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-4">
+            <button id="themeToggle"
+                class="p-2.5 rounded-xl bg-slate-800/40 hover:bg-slate-700/60 border border-white/5 transition-all">
+                <svg id="sunIcon" class="w-5 h-5 text-amber-400 hidden" fill="currentColor" viewBox="0 0 20 20">
+                    <path
+                        d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z"
+                        fill-rule="evenodd" clip-rule="evenodd"></path>
+                </svg>
+                <svg id="moonIcon" class="w-5 h-5 text-indigo-400" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
+                </svg>
+            </button>
+        </div>
+    </nav>
+
+    <main class="max-w-6xl mx-auto px-6 py-8 space-y-8">
+        <!-- Bento Summary Panel -->
+        <div class="grid grid-cols-1 md:grid-cols-6 gap-4">
+            <!-- Navigation Card -->
+            <div
+                class="md:col-span-2 premium-card rounded-[2rem] p-6 flex flex-col justify-between overflow-hidden relative">
+                <div class="absolute -top-10 -right-10 w-32 h-32 bg-indigo-500/10 rounded-full blur-3xl"></div>
+                <div class="flex items-center justify-between mb-8 z-10">
+                    <button id="prevMonth" class="p-3 bg-white/5 hover:bg-white/10 rounded-2xl transition-all"><svg
+                            class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7">
+                            </path>
+                        </svg></button>
+                    <h2 id="currentMonthYear" class="text-xl font-black">January 2026</h2>
+                    <button id="nextMonth" class="p-3 bg-white/5 hover:bg-white/10 rounded-2xl transition-all"><svg
+                            class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7">
+                            </path>
+                        </svg></button>
+                </div>
+                <select id="monthSelect"
+                    class="w-full bg-white/5 border border-white/10 rounded-2xl p-4 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50 appearance-none cursor-pointer"></select>
+            </div>
+
+            <!-- Stats Bento -->
+            <div class="md:col-span-4 grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div
+                    class="premium-card rounded-[2rem] p-5 flex flex-col justify-between group overflow-hidden relative bg-gradient-to-br from-emerald-500/10 to-transparent border-emerald-500/20">
+                    <div
+                        class="absolute -bottom-2 -right-2 text-6xl opacity-[0.05] group-hover:opacity-[0.1] transition-opacity font-black select-none">
+                        <svg class="w-16 h-16" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" />
+                            <path fill-rule="evenodd"
+                                d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100-2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3z"
+                                clip-rule="evenodd" />
+                        </svg>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <span class="text-[10px] font-black uppercase tracking-widest text-emerald-400">Annual
+                            Present</span>
+                    </div>
+                    <span id="statPresent" class="text-4xl font-black text-emerald-400">0</span>
+                </div>
+                <div
+                    class="premium-card rounded-[2rem] p-5 flex flex-col justify-between group overflow-hidden relative bg-gradient-to-br from-rose-500/10 to-transparent border-rose-500/20">
+                    <div
+                        class="absolute -bottom-2 -right-2 text-6xl opacity-[0.05] group-hover:opacity-[0.1] transition-opacity font-black select-none">
+                        <svg class="w-16 h-16" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd"
+                                d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+                                clip-rule="evenodd" />
+                        </svg>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <svg class="w-4 h-4 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <span class="text-[10px] font-black uppercase tracking-widest text-rose-500">Annual Absent /
+                            ½</span>
+                    </div>
+                    <span id="statAbsent" class="text-4xl font-black text-rose-500">0/0</span>
+                </div>
+                <div
+                    class="premium-card rounded-[2rem] p-5 flex flex-col justify-between group overflow-hidden relative bg-gradient-to-br from-indigo-500/5 to-transparent dark:from-indigo-500/10 border-indigo-500/30 dark:border-indigo-500/20">
+                    <div
+                        class="absolute -bottom-2 -right-2 text-6xl opacity-[0.05] group-hover:opacity-[0.1] transition-opacity font-black select-none">
+                        <svg class="w-16 h-16" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd"
+                                d="M3 3a1 1 0 000 2v11a1 1 0 001 1h12a1 1 0 001-1V5a1 1 0 100-2H3zm11 7a1 1 0 100-2h-3V5a1 1 0 10-2 0v3H6a1 1 0 100 2h3v3a1 1 0 102 0v-3h3z"
+                                clip-rule="evenodd" />
+                        </svg>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <svg class="w-4 h-4 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                        </svg>
+                        <span
+                            class="text-[10px] font-black uppercase tracking-widest text-indigo-600 dark:text-indigo-400">Annual
+                            Efficiency</span>
+                    </div>
+                    <span id="statPercent" class="text-4xl font-black text-indigo-950 dark:text-white">0%</span>
+                </div>
+                <div
+                    class="premium-card rounded-[2rem] p-5 flex flex-col justify-between group overflow-hidden relative bg-gradient-to-br from-amber-500/10 to-transparent border-amber-500/20">
+                    <div
+                        class="absolute -bottom-2 -right-2 text-6xl opacity-[0.05] group-hover:opacity-[0.1] transition-opacity font-black select-none">
+                        <svg class="w-16 h-16" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd"
+                                d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z"
+                                clip-rule="evenodd" />
+                        </svg>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 00-2 2z">
+                            </path>
+                        </svg>
+                        <span class="text-[10px] font-black uppercase tracking-widest text-amber-500">Annual Leave
+                            Balance</span>
+                    </div>
+                    <span id="statLeave" class="text-4xl font-black text-amber-500">0/10</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Workspace: Calendar & Shortcuts -->
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+            <!-- Calendar Card -->
+            <div class="lg:col-span-3 space-y-6">
+                <div class="premium-card rounded-[2.5rem] overflow-hidden">
+                    <!-- Weekday Header -->
+                    <div
+                        class="grid grid-cols-7 bg-slate-50 dark:bg-white/5 p-4 border-b border-slate-200 dark:border-white/5">
+                        <div
+                            class="text-center text-[10px] font-black uppercase tracking-[0.2em] text-slate-600 dark:text-slate-500 py-2">
+                            Mon</div>
+                        <div
+                            class="text-center text-[10px] font-black uppercase tracking-[0.2em] text-slate-600 dark:text-slate-500 py-2">
+                            Tue</div>
+                        <div
+                            class="text-center text-[10px] font-black uppercase tracking-[0.2em] text-slate-600 dark:text-slate-500 py-2">
+                            Wed</div>
+                        <div
+                            class="text-center text-[10px] font-black uppercase tracking-[0.2em] text-slate-600 dark:text-slate-500 py-2">
+                            Thu</div>
+                        <div
+                            class="text-center text-[10px] font-black uppercase tracking-[0.2em] text-slate-600 dark:text-slate-500 py-2">
+                            Fri</div>
+                        <div
+                            class="text-center text-[10px] font-black uppercase tracking-[0.2em] text-slate-600 dark:text-slate-500 py-2">
+                            Sat</div>
+                        <div
+                            class="text-center text-[10px] font-black uppercase tracking-[0.2em] text-slate-600 dark:text-slate-500 py-2">
+                            Sun</div>
+                    </div>
+                    <!-- Grid -->
+                    <div id="calendarGrid" class="grid grid-cols-7 gap-px bg-slate-200 dark:bg-white/5">
+                        <!-- Cells injected by JS -->
+                    </div>
+                </div>
+
+                <!-- Yearly Insights Table -->
+                <div class="premium-card rounded-[2.5rem] p-8 overflow-hidden">
+                    <div class="flex items-center justify-between mb-8">
+                        <div>
+                            <h2 class="text-2xl font-black">Yearly Performance</h2>
+                            <p class="text-xs font-bold text-slate-500 uppercase tracking-widest mt-1">Consistency
+                                Overview 2026</p>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead>
+                                <tr
+                                    class="text-[10px] font-black uppercase tracking-widest text-slate-500 border-b border-slate-100 dark:border-white/5">
+                                    <th class="py-4 text-left">Month</th>
+                                    <th class="py-4 text-center">P</th>
+                                    <th class="py-4 text-center">A</th>
+                                    <th class="py-4 text-center">½</th>
+                                    <th class="py-4 text-center">PL</th>
+                                    <th class="py-4 text-center">H</th>
+                                    <th class="py-4 text-right">Progress</th>
+                                </tr>
+                            </thead>
+                            <tbody id="yearlySummaryBody" class="divide-y divide-slate-100 dark:divide-white/5">
+                                <!-- Summary rows -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar Info -->
+            <div class="space-y-6">
+                <div class="premium-card rounded-[2rem] p-6 space-y-6">
+                    <h3 class="text-sm font-black uppercase tracking-widest opacity-70 dark:opacity-50">Quick Guide</h3>
+                    <div class="space-y-4">
+                        <div
+                            class="flex items-center gap-4 p-3 bg-emerald-500/10 rounded-2xl border border-emerald-500/20 group hover:bg-emerald-500/20 transition-all cursor-default">
+                            <div
+                                class="w-8 h-8 rounded-lg bg-emerald-500 flex items-center justify-center font-black text-xs text-white shadow-[0_0_15px_rgba(16,185,129,0.4)]">
+                                P</div>
+                            <span class="text-xs font-bold">Present (Working)</span>
+                        </div>
+                        <div
+                            class="flex items-center gap-4 p-3 bg-rose-500/10 rounded-2xl border border-rose-500/20 group hover:bg-rose-500/20 transition-all cursor-default">
+                            <div
+                                class="w-8 h-8 rounded-lg bg-rose-500 flex items-center justify-center font-black text-xs text-white shadow-[0_0_15px_rgba(244,63,94,0.4)]">
+                                A</div>
+                            <span class="text-xs font-bold">Absent (Unpaid)</span>
+                        </div>
+                        <div
+                            class="flex items-center gap-4 p-3 bg-amber-500/10 rounded-2xl border border-amber-500/20 group hover:bg-amber-500/20 transition-all cursor-default">
+                            <div
+                                class="w-8 h-8 rounded-lg bg-amber-500 flex items-center justify-center font-black text-xs text-white shadow-[0_0_15px_rgba(245,158,11,0.4)]">
+                                PL</div>
+                            <span class="text-xs font-bold">Paid Leave</span>
+                        </div>
+                        <div
+                            class="flex items-center gap-4 p-3 bg-blue-500/10 rounded-2xl border border-blue-500/20 group hover:bg-blue-500/20 transition-all cursor-default">
+                            <div
+                                class="w-8 h-8 rounded-lg bg-blue-500 flex items-center justify-center font-black text-xs text-white shadow-[0_0_15px_rgba(59,130,246,0.4)] text-[10px]">
+                                HOL</div>
+                            <span class="text-xs font-bold">Holiday</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Productivity Card -->
+                <div
+                    class="premium-card rounded-[2rem] p-6 bg-gradient-to-br from-purple-600/20 to-indigo-600/20 border-purple-500/30">
+                    <h3 class="text-sm font-black uppercase tracking-widest text-purple-300 mb-4">Export Data</h3>
+                    <p class="text-xs text-slate-400 mb-6 leading-relaxed">Backup your 2026 attendance data manually or
+                        clear local storage.</p>
+                    <div class="grid grid-cols-2 gap-3 mb-3">
+                        <button onclick="exportData()"
+                            class="p-3 bg-white/5 hover:bg-white/10 rounded-xl font-bold text-[10px] uppercase transition-all">Export</button>
+                        <button onclick="document.getElementById('importFile').click()"
+                            class="p-3 bg-white/5 hover:bg-white/10 rounded-xl font-bold text-[10px] uppercase transition-all">Restore</button>
+                        <input type="file" id="importFile" class="hidden" accept=".json" onchange="importData(event)">
+                    </div>
+                    <button onclick="clearData()"
+                        class="w-full p-3 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 rounded-xl font-bold text-[10px] uppercase transition-all">Full
+                        Reset</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal -->
+    <div id="modal"
+        class="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-slate-950/80 backdrop-blur-xl opacity-0 pointer-events-none transition-all duration-300">
+        <div id="modalContent"
+            class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-[3rem] p-10 max-w-sm w-full shadow-2xl dark:shadow-[0_32px_128px_rgba(0,0,0,1)] transform scale-90 transition-all duration-300">
+            <div class="flex justify-between items-start mb-10">
+                <div>
+                    <h3 id="modalDate" class="text-4xl font-black text-slate-900 dark:text-white">Jan 26</h3>
+                    <p id="modalDay"
+                        class="text-indigo-600 dark:text-indigo-400 font-bold uppercase tracking-widest text-[10px] mt-1">
+                        Monday
+                    </p>
+                    <div id="modalHoliday"
+                        class="mt-4 px-3 py-1 bg-blue-500/10 text-blue-400 text-[9px] font-black rounded-lg border border-blue-500/20 inline-block empty:hidden uppercase">
+                    </div>
+                </div>
+                <button id="closeModal"
+                    class="p-3 bg-white/5 hover:bg-white/10 rounded-2xl text-slate-500 hover:text-white transition-all">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
+                        </path>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="mt-8 space-y-6">
+                <!-- Holiday Editor -->
+                <div class="space-y-3">
+                    <label
+                        class="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 light:text-slate-400 px-1">Holiday
+                        Manager</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="holidayInput" placeholder="Enter holiday name..."
+                            class="flex-1 bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-2xl px-4 py-3 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-500/50">
+                        <button onclick="saveHoliday()"
+                            class="p-3 bg-blue-500 text-white rounded-2xl hover:bg-blue-600 transition-all shadow-lg shadow-blue-500/20">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M5 13l4 4L19 7"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4 auto-rows-fr">
+                    <button onclick="markAttendance('P')"
+                        class="p-6 rounded-[2rem] bg-emerald-500/10 hover:bg-emerald-500 border border-emerald-500/20 hover:border-emerald-500 group transition-all duration-300">
+                        <span class="block text-2xl font-black text-emerald-400 group-hover:text-white">P</span>
+                        <span
+                            class="text-[9px] font-bold text-emerald-500/60 group-hover:text-white/60 uppercase">Present</span>
+                    </button>
+                    <button onclick="markAttendance('A')"
+                        class="p-6 rounded-[2rem] bg-rose-500/10 hover:bg-rose-500 border border-rose-500/20 hover:border-rose-500 group transition-all duration-300">
+                        <span class="block text-2xl font-black text-rose-400 group-hover:text-white">A</span>
+                        <span
+                            class="text-[9px] font-bold text-rose-500/60 group-hover:text-white/60 uppercase">Absent</span>
+                    </button>
+                    <button onclick="markAttendance('½')"
+                        class="p-6 rounded-[2rem] bg-pink-500/10 hover:bg-pink-500 border border-pink-500/20 hover:border-pink-500 group transition-all duration-300">
+                        <span class="block text-2xl font-black text-pink-400 group-hover:text-white">½</span>
+                        <span class="text-[9px] font-bold text-pink-500/60 group-hover:text-white/60 uppercase">Half
+                            Day</span>
+                    </button>
+                    <button onclick="markAttendance('PL')"
+                        class="p-6 rounded-[2rem] bg-amber-500/10 hover:bg-amber-500 border border-amber-500/20 hover:border-amber-500 group transition-all duration-300">
+                        <span class="block text-2xl font-black text-amber-400 group-hover:text-white">PL</span>
+                        <span class="text-[9px] font-bold text-amber-500/60 group-hover:text-white/60 uppercase">Paid
+                            Leave</span>
+                    </button>
+                </div>
+                <button onclick="markAttendance('Clear')"
+                    class="w-full mt-2 p-5 rounded-[2rem] bg-white/5 hover:bg-white/10 text-slate-500 hover:text-white font-black text-[10px] uppercase tracking-widest transition-all">Clear
+                    Attendance</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Core Application Logic ---
+        let currentYear = 2026;
+        let currentMonth = new Date().getMonth();
+        let selectedDate = null;
+        let attendanceData = JSON.parse(localStorage.getItem('attendance_2026')) || {};
+        let holidayData = JSON.parse(localStorage.getItem('holidays_2026')) || {
+            "2026-01-01": "New Year's Day",
+            "2026-01-26": "Republic Day",
+            "2026-03-20": "Id-ul-Fitr (Ramzan)",
+            "2026-04-03": "Good Friday",
+            "2026-04-15": "Vishu",
+            "2026-05-01": "May Day",
+            "2026-08-12": "Karkadaka Vavu",
+            "2026-08-25": "First Onam / Thiruvonam",
+            "2026-08-26": "Thiruvonam",
+            "2026-09-04": "Sreekrishna Jayanthi",
+            "2026-10-02": "Gandhi Jayanthi",
+            "2026-10-21": "Vijayadasami",
+            "2026-12-25": "Christmas"
+        };
+
+        const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initMonthSelect();
+            initTheme();
+            renderAll();
+
+            document.getElementById('prevMonth').addEventListener('click', () => changeMonth(-1));
+            document.getElementById('nextMonth').addEventListener('click', () => changeMonth(1));
+            document.getElementById('monthSelect').addEventListener('change', (e) => {
+                currentMonth = parseInt(e.target.value);
+                renderAll();
+            });
+            document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+            document.getElementById('closeModal').addEventListener('click', closeModal);
+        });
+
+        function initMonthSelect() {
+            const select = document.getElementById('monthSelect');
+            MONTHS.forEach((month, index) => {
+                const opt = document.createElement('option');
+                opt.value = index; opt.textContent = month;
+                select.appendChild(opt);
+            });
+            select.value = currentMonth;
+        }
+
+        function changeMonth(delta) {
+            currentMonth += delta;
+            if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+            else if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+            document.getElementById('monthSelect').value = currentMonth;
+            renderAll();
+        }
+
+        function renderAll() {
+            renderCalendar();
+            renderYearlySummary();
+        }
+
+        function renderCalendar() {
+            const grid = document.getElementById('calendarGrid');
+            const headerTitle = document.getElementById('currentMonthYear');
+            grid.innerHTML = '';
+            headerTitle.textContent = `${MONTHS[currentMonth]} ${currentYear}`;
+
+            const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+            const startingPadding = firstDay === 0 ? 6 : firstDay - 1;
+            const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+
+            let monthlyStats = { P: 0, A: 0, "½": 0, PL: 0, H: 0, WO: 0, workingDays: 0 };
+
+            for (let i = 0; i < startingPadding; i++) {
+                const pad = document.createElement('div');
+                pad.className = 'calendar-cell empty opacity-20';
+                grid.appendChild(pad);
+            }
+
+            for (let d = 1; d <= daysInMonth; d++) {
+                const dateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                const dateObj = new Date(currentYear, currentMonth, d);
+                const dayOfWeek = dateObj.getDay();
+                const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+                const holiday = holidayData[dateStr];
+                const status = attendanceData[dateStr];
+
+                const cell = document.createElement('div');
+                cell.className = `calendar-cell p-4 border-b border-r border-slate-200 dark:border-white/5 flex flex-col justify-between relative cursor-pointer group bg-white dark:bg-slate-900/40`;
+                cell.onclick = () => openModal(dateStr, d, dayOfWeek, holiday);
+
+                cell.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="text-lg font-black ${isWeekend ? 'text-slate-600' : 'opacity-80'}">${d}</span>
+                        ${holiday ? '<div class="w-1.5 h-1.5 bg-blue-400 rounded-full shadow-[0_0_8px_rgba(59,130,246,0.6)]"></div>' : ''}
+                    </div>
+                    <div class="flex justify-center">
+                        ${getStatusElement(status, isWeekend, holiday)}
+                    </div>
+                `;
+
+                grid.appendChild(cell);
+                resolveStats(status, isWeekend, holiday, monthlyStats);
+            }
+            updateBentoStats();
+        }
+
+        function getStatusElement(status, isWeekend, holiday) {
+            if (status) {
+                const config = {
+                    'P': 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 shadow-[0_0_15px_rgba(16,185,129,0.1)]',
+                    'A': 'bg-rose-500/20 text-rose-400 border border-rose-500/30 shadow-[0_0_15px_rgba(239,68,68,0.1)]',
+                    '½': 'bg-pink-500/20 text-pink-400 border border-pink-500/30 shadow-[0_0_15px_rgba(244,114,182,0.1)]',
+                    'PL': 'bg-amber-500/20 text-amber-400 border border-amber-500/30 shadow-[0_0_15px_rgba(245,158,11,0.1)]'
+                };
+                return `<div class="status-badge ${config[status]}">${status}</div>`;
+            }
+            if (holiday) return `<div class="absolute inset-0 bg-blue-500/5 pointer-events-none"></div><span class="text-[9px] font-black text-blue-400 dark:text-blue-300 uppercase tracking-widest bg-blue-500/20 px-2 py-1 rounded-md text-center leading-tight z-10 break-words w-full shadow-sm shadow-blue-500/10">${holiday}</span>`;
+            if (isWeekend) return '<span class="text-[9px] font-black text-slate-800 dark:text-slate-700 uppercase tracking-widest">Week Off</span>';
+            return '<span class="text-[9px] font-black opacity-10">...</span>';
+        }
+
+        function resolveStats(status, isWeekend, holiday, stats) {
+            if (status) {
+                stats[status]++; stats.workingDays++;
+            } else if (holiday) {
+                stats.H++;
+            } else if (isWeekend) {
+                stats.WO++;
+            } else {
+                stats.workingDays++;
+            }
+        }
+
+        const PAID_LEAVE_QUOTA = 10;
+
+        function getYearlyStats() {
+            let yearly = { P: 0, A: 0, "½": 0, PL: 0, H: 0, workingDays: 0 };
+            const daysInYear = 366; // 2026 is not a leap year, wait... 2026 is non-leap. Feb has 28.
+            // Actually let's just iterate through the attendanceData and the whole calendar range to be safe
+            for (let m = 0; m < 12; m++) {
+                const daysInMonth = new Date(2026, m + 1, 0).getDate();
+                for (let d = 1; d <= daysInMonth; d++) {
+                    const dateStr = `2026-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                    const dateObj = new Date(2026, m, d);
+                    const isWeekend = dateObj.getDay() === 0 || dateObj.getDay() === 6;
+                    resolveStats(attendanceData[dateStr], isWeekend, holidayData[dateStr], yearly);
+                }
+            }
+            return yearly;
+        }
+
+        function updateBentoStats() {
+            const yearly = getYearlyStats();
+            const presenceVal = yearly.P + (yearly["½"] * 0.5);
+            const percent = yearly.workingDays > 0 ? Math.round((presenceVal / yearly.workingDays) * 100) : 0;
+
+            document.getElementById('statPresent').textContent = yearly.P;
+            document.getElementById('statAbsent').textContent = `${yearly.A}/${yearly["½"]}`;
+            document.getElementById('statLeave').textContent = `${yearly.PL}/${PAID_LEAVE_QUOTA}`;
+            document.getElementById('statPercent').textContent = `${percent}%`;
+        }
+
+        function renderYearlySummary() {
+            const body = document.getElementById('yearlySummaryBody');
+            body.innerHTML = '';
+            let yearlyTotals = { P: 0, A: 0, "½": 0, PL: 0, H: 0, workingDays: 0 };
+
+            for (let m = 0; m < 12; m++) {
+                let stats = { P: 0, A: 0, "½": 0, PL: 0, H: 0, workingDays: 0 };
+                const daysInMonth = new Date(2026, m + 1, 0).getDate();
+                for (let d = 1; d <= daysInMonth; d++) {
+                    const dateStr = `2026-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                    const dateObj = new Date(2026, m, d);
+                    resolveStats(attendanceData[dateStr], dateObj.getDay() === 0 || dateObj.getDay() === 6, holidayData[dateStr], stats);
+                }
+
+                yearlyTotals.P += stats.P;
+                yearlyTotals.A += stats.A;
+                yearlyTotals["½"] += stats["½"];
+                yearlyTotals.PL += stats.PL;
+                yearlyTotals.H += stats.H;
+                yearlyTotals.workingDays += stats.workingDays;
+
+                const presenceVal = stats.P + (stats["½"] * 0.5);
+                const percent = stats.workingDays > 0 ? Math.round((presenceVal / stats.workingDays) * 100) : 0;
+
+                const row = document.createElement('tr');
+                row.className = 'group hover:bg-white/5 transition-all cursor-pointer';
+                row.onclick = () => { currentMonth = m; document.getElementById('monthSelect').value = m; renderAll(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+                row.innerHTML = `
+                    <td class="py-4 font-black text-sm">${MONTHS[m]}</td>
+                    <td class="py-4 text-center font-bold text-emerald-400 opacity-60 group-hover:opacity-100">${stats.P}</td>
+                    <td class="py-4 text-center font-bold text-rose-500 opacity-60 group-hover:opacity-100">${stats.A}</td>
+                    <td class="py-4 text-center font-bold text-pink-400 opacity-60 group-hover:opacity-100">${stats["½"]}</td>
+                    <td class="py-4 text-center font-bold text-amber-500 opacity-60 group-hover:opacity-100">${stats.PL}</td>
+                    <td class="py-4 text-center font-bold text-blue-400 opacity-60 group-hover:opacity-100">${stats.H}</td>
+                    <td class="py-4 text-right">
+                        <div class="flex items-center justify-end gap-3">
+                            <div class="w-16 h-1.5 bg-white/5 rounded-full overflow-hidden">
+                                <div class="h-full bg-indigo-500" style="width: ${percent}%"></div>
+                            </div>
+                            <span class="text-[10px] font-black">${percent}%</span>
+                        </div>
+                    </td>
+                `;
+                body.appendChild(row);
+            }
+
+            const totalPresence = yearlyTotals.P + (yearlyTotals["½"] * 0.5);
+            const totalPercent = yearlyTotals.workingDays > 0 ? Math.round((totalPresence / yearlyTotals.workingDays) * 100) : 0;
+
+            const totalRow = document.createElement('tr');
+            totalRow.className = 'bg-gradient-to-r from-slate-900/80 to-indigo-950/40 dark:from-indigo-500/10 dark:to-transparent border-t-2 border-slate-200 dark:border-indigo-500/30';
+            totalRow.innerHTML = `
+                <td class="py-6 px-4">
+                    <div class="flex flex-col">
+                        <span class="text-[10px] font-black text-indigo-500 dark:text-indigo-400 uppercase tracking-[0.2em] mb-1">Annual Statistics</span>
+                        <span class="text-sm font-black text-slate-900 dark:text-white uppercase tracking-widest">Total Year</span>
+                    </div>
+                </td>
+                <td class="py-6 text-center">
+                    <span class="text-xl font-black text-emerald-500">${yearlyTotals.P}</span>
+                </td>
+                <td class="py-6 text-center">
+                    <span class="text-xl font-black text-rose-500">${yearlyTotals.A}</span>
+                </td>
+                <td class="py-6 text-center">
+                    <span class="text-xl font-black text-pink-400">${yearlyTotals["½"]}</span>
+                </td>
+                <td class="py-6 text-center">
+                    <span class="text-xl font-black text-amber-500">${yearlyTotals.PL}</span>
+                </td>
+                <td class="py-6 text-center">
+                    <span class="text-xl font-black text-blue-400">${yearlyTotals.H}</span>
+                </td>
+                <td class="py-6 pr-4 text-right">
+                    <div class="flex flex-col items-end">
+                        <span class="text-[10px] font-black text-indigo-500 dark:text-indigo-400 uppercase tracking-widest mb-1">Score</span>
+                        <span class="text-xl font-black text-indigo-400">${totalPercent}%</span>
+                    </div>
+                </td>
+            `;
+            body.appendChild(totalRow);
+        }
+
+        function openModal(dateStr, dayNum, dayOfWeek, holiday) {
+            selectedDate = dateStr;
+            const d = new Date(dateStr);
+            document.getElementById('modalDate').textContent = d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+            document.getElementById('modalDay').textContent = d.toLocaleDateString('en-IN', { weekday: 'long' });
+            const hEl = document.getElementById('modalHoliday');
+            const hInput = document.getElementById('holidayInput');
+            hEl.textContent = holiday || '';
+            hInput.value = holiday || '';
+            holiday ? hEl.classList.remove('hidden') : hEl.classList.add('hidden');
+            const modal = document.getElementById('modal');
+            const content = document.getElementById('modalContent');
+            modal.classList.remove('pointer-events-none', 'opacity-0');
+            content.classList.remove('scale-90');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('modal');
+            const content = document.getElementById('modalContent');
+            modal.classList.add('pointer-events-none', 'opacity-0');
+            content.classList.add('scale-90');
+            selectedDate = null;
+        }
+
+        function markAttendance(status) {
+            if (!selectedDate) return;
+            status === 'Clear' ? delete attendanceData[selectedDate] : attendanceData[selectedDate] = status;
+            localStorage.setItem('attendance_2026', JSON.stringify(attendanceData));
+            renderAll(); closeModal();
+        }
+
+        function saveHoliday() {
+            if (!selectedDate) return;
+            const val = document.getElementById('holidayInput').value.trim();
+            if (val) {
+                holidayData[selectedDate] = val;
+            } else {
+                delete holidayData[selectedDate];
+            }
+            localStorage.setItem('holidays_2026', JSON.stringify(holidayData));
+            renderAll();
+            closeModal();
+        }
+
+        function exportData() {
+            const backup = {
+                attendance: attendanceData,
+                holidays: holidayData
+            };
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(backup));
+            const dlAnchorElem = document.createElement('a');
+            dlAnchorElem.setAttribute("href", dataStr);
+            dlAnchorElem.setAttribute("download", `attendance_backup_2026.json`);
+            dlAnchorElem.click();
+        }
+
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (imported.attendance) {
+                        attendanceData = imported.attendance;
+                        localStorage.setItem('attendance_2026', JSON.stringify(attendanceData));
+                    }
+                    if (imported.holidays) {
+                        holidayData = imported.holidays;
+                        localStorage.setItem('holidays_2026', JSON.stringify(holidayData));
+                    }
+                    renderAll();
+                    alert("Data restored successfully!");
+                } catch (err) {
+                    alert("Error: Invalid backup file.");
+                    console.error(err);
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function clearData() {
+            if (confirm("Are you sure you want to reset all data (attendance & holidays) for 2026? This cannot be undone.")) {
+                attendanceData = {};
+                holidayData = {
+                    "2026-01-01": "New Year's Day",
+                    "2026-01-26": "Republic Day",
+                    "2026-03-20": "Id-ul-Fitr (Ramzan)",
+                    "2026-04-03": "Good Friday",
+                    "2026-04-15": "Vishu",
+                    "2026-05-01": "May Day",
+                    "2026-08-12": "Karkadaka Vavu",
+                    "2026-08-25": "First Onam / Thiruvonam",
+                    "2026-08-26": "Thiruvonam",
+                    "2026-09-04": "Sreekrishna Jayanthi",
+                    "2026-10-02": "Gandhi Jayanthi",
+                    "2026-10-21": "Vijayadasami",
+                    "2026-12-25": "Christmas"
+                };
+                localStorage.removeItem('attendance_2026');
+                localStorage.removeItem('holidays_2026');
+                renderAll();
+            }
+        }
+
+        function initTheme() {
+            const isDark = localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches);
+            if (isDark) {
+                document.documentElement.classList.add('dark');
+                document.getElementById('sunIcon').classList.remove('hidden');
+                document.getElementById('moonIcon').classList.add('hidden');
+            } else {
+                document.documentElement.classList.add('light'); // Explicitly add light class if needed
+            }
+        }
+
+        function toggleTheme() {
+            const doc = document.documentElement;
+            const isDark = doc.classList.contains('dark');
+            if (isDark) {
+                doc.classList.remove('dark');
+                doc.classList.add('light');
+                localStorage.theme = 'light';
+            } else {
+                doc.classList.add('dark');
+                doc.classList.remove('light');
+                localStorage.theme = 'dark';
+            }
+            document.getElementById('sunIcon').classList.toggle('hidden');
+            document.getElementById('moonIcon').classList.toggle('hidden');
+        }
+    </script>
+</body>
+
+</html>
