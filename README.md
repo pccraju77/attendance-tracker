@@ -11,7 +11,7 @@ A premium, interactive personal attendance web application built with HTML5, Van
 
 ## How to Use
 1. Clone the repository.
-2. Open `attendance.html` in any modern web browser.
+2. Open `index.html` in any modern web browser.
 3. Start marking your attendance!
 
 ## Credits
